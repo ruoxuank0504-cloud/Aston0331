@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>MERRY ARCHIVE // 3D 聖誕樹</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Noto+Serif+TC:wght@400;600;900&family=Playfair+Display:ital,wght@0,700;0,900;1,700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg-base: #F5EEEC;
+      --bg-warm: #E8D8D4;
+      --rose-mid: #D4B8B0;
+      --rose-deep: #B09088;
+      --ink: #2C211F;
+      --ink-soft: #66524E;
+      --accent: #9E6B60;
+      --line: rgba(44, 33, 31, 0.16);
+      --font-serif: "Noto Serif TC", "Playfair Display", Georgia, serif;
+      --font-display: "Playfair Display", "Noto Serif TC", Georgia, serif;
+      --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--bg-base);
+      color: var(--ink);
+      font-family: var(--font-serif);
+      animation: breatheBg 6s ease-in-out infinite;
+    }
+
+    @keyframes breatheBg {
+      0%, 100% { background-color: var(--bg-base); }
+      50% { background-color: var(--bg-warm); }
+    }
+
+    /* 細微紙張噪點 */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 90;
+      opacity: 0.035;
+      background-image: radial-gradient(var(--ink) 0.7px, transparent 0.7px);
+      background-size: 6px 6px;
+    }
+
+    /* 下雪層 */
+    .snow-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 5;
+    }
+
+    .snow-particle {
+      position: absolute;
+      top: -24px;
+      left: var(--x);
+      font-size: var(--size);
+      color: var(--color);
+      opacity: var(--op);
+      white-space: nowrap;
+      text-shadow: 0 0 6px rgba(255, 255, 255, 0.85);
+      animation: snowfall var(--dur) linear infinite;
+      animation-delay: var(--delay);
+    }
+
+    @keyframes snowfall {
+      0% { transform: translate3d(0, -10px, 0) rotate(0deg); opacity: 0; }
+      12% { opacity: var(--op); }
+      88% { opacity: var(--op); }
+      100% { transform: translate3d(var(--drift), 108vh, 0) rotate(var(--rot)); opacity: 0; }
+    }
+
+    /* 頂部狀態欄 */
+    .top-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 50;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 18px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+      pointer-events: none;
+    }
+
+    .top-bar .status-dot {
+      display: inline-block;
+      color: var(--rose-deep);
+      font-size: 11px;
+      line-height: 1;
+      margin-right: 6px;
+      animation: heartbeat 1.8s ease-in-out infinite;
+      vertical-align: middle;
+    }
+
+    @keyframes heartbeat {
+      0%, 100% { transform: scale(1); opacity: 0.85; }
+      15% { transform: scale(1.45); opacity: 1; }
+      30% { transform: scale(1); opacity: 0.8; }
+      45% { transform: scale(1.3); opacity: 1; }
+    }
+
+    /* 主內容舞台 */
+    .main-stage {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 40px 14px 12px;
+    }
+
+    .title-block {
+      text-align: center;
+      user-select: none;
+      margin-top: 32px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .title-en {
+      font-family: var(--font-display);
+      font-weight: 900;
+      font-style: italic;
+      font-size: clamp(2.4rem, 10vw, 4.2rem);
+      color: var(--rose-deep);
+      letter-spacing: 0.04em;
+      line-height: 1.05;
+    }
+
+    .title-sub {
+      font-family: var(--font-serif);
+      font-size: 15px;
+      line-height: 1.5;
+      color: var(--ink-soft);
+      letter-spacing: 0.14em;
+      text-align: center;
+      user-select: text;
+      pointer-events: auto;
+      cursor: text;
+      padding: 2px 6px;
+      border-radius: 4px;
+      border: 1px dashed transparent;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .title-sub:hover,
+    .title-sub:focus {
+      outline: none;
+      border-color: var(--rose-deep);
+      background-color: rgba(255, 255, 255, 0.45);
+    }
+
+    /* 3D 聖誕樹舞台 */
+    .tree-stage {
+      position: relative;
+      width: 100%;
+      max-width: 480px;
+      flex: 1;
+      min-height: 360px;
+      perspective: 900px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      touch-action: none;
+      cursor: grab;
+    }
+
+    .tree-stage:active { cursor: grabbing; }
+
+    #treeCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .tree-3d-scene {
+      position: relative;
+      width: 0;
+      height: 0;
+      transform-style: preserve-3d;
+    }
+
+    /* 樹頂發光星星（加大點擊範圍） */
+    .tree-star {
+      position: absolute;
+      padding: 12px;
+      margin-left: -12px;
+      margin-top: -12px;
+      font-size: 36px;
+      line-height: 1;
+      color: #FFF8E7;
+      text-shadow:
+        0 0 10px #F7E7CE,
+        0 0 22px #E6C280,
+        0 0 38px rgba(230, 194, 128, 0.85);
+      pointer-events: auto;
+      cursor: pointer;
+      user-select: none;
+      z-index: 20;
+      animation: starPulse 2.2s ease-in-out infinite;
+      transition: filter 0.3s ease, text-shadow 0.3s ease;
+    }
+
+    .tree-star.playing {
+      color: #FFFFFF;
+      text-shadow:
+        0 0 14px #FFF8E7,
+        0 0 28px #E6C280,
+        0 0 48px rgba(230, 194, 128, 1);
+      animation: starPulse 1.1s ease-in-out infinite;
+    }
+
+    @keyframes starPulse {
+      0%, 100% { filter: brightness(1); }
+      50% { filter: brightness(1.35); }
+    }
+
+    /* 拍立得合照卡片 */
+    .tree-polaroid {
+      position: absolute;
+      width: 46px;
+      padding: 3px 3px 10px;
+      background: #FFFFFF;
+      border: 1px solid var(--rose-mid);
+      box-shadow: 0 4px 14px rgba(44, 33, 31, 0.18);
+      transform-style: preserve-3d;
+      backface-visibility: visible;
+      will-change: transform;
+      cursor: pointer;
+      user-select: none;
+      transition: box-shadow 0.35s ease, opacity 0.35s ease, filter 0.35s ease;
+    }
+
+    /* 聚攏時星點化融入聖誕樹 */
+    .tree-polaroid.tiny-star {
+      border-radius: 50%;
+      border-color: rgba(255, 248, 231, 0.9);
+      box-shadow:
+        0 0 8px 3px rgba(255, 248, 231, 0.95),
+        0 0 18px 6px rgba(230, 194, 128, 0.75);
+      filter: brightness(1.45);
+      opacity: 0.92;
+    }
+
+    .tree-polaroid.tiny-star .tp-img {
+      opacity: 0.15;
+    }
+
+    .tp-img {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      background: linear-gradient(135deg, var(--bg-warm) 0%, var(--rose-mid) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 9px;
+      color: var(--ink-soft);
+      overflow: hidden;
+    }
+    .tp-img img,
+    .tp-img video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* 底部控制列 */
+    .control-panel {
+      width: 100%;
+      max-width: 420px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .gesture-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .gesture-btn {
+      background: rgba(245, 238, 236, 0.92);
+      border: 1px solid var(--rose-deep);
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.15s ease, color 0.2s ease;
+    }
+
+    .gesture-btn:active { transform: scale(0.92); }
+    .gesture-btn.active {
+      background: var(--rose-deep);
+      color: var(--bg-base);
+    }
+
+    .gesture-status {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--accent);
+      letter-spacing: 0.08em;
+      text-align: center;
+    }
+
+    .gesture-hint {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--ink-soft);
+      letter-spacing: 0.05em;
+      text-align: center;
+    }
+
+    #gestureVideo { display: none; }
+
+    /* 照片放大預覽彈窗 */
+    .photo-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(44, 33, 31, 0.62);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    .photo-modal.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-polaroid {
+      width: 100%;
+      max-width: 300px;
+      background: #FFFFFF;
+      padding: 14px 14px 28px;
+      border: 1px solid var(--rose-mid);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.3);
+      transform: scale(0.9) translateY(16px);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      text-align: center;
+    }
+
+    .photo-modal.open .modal-polaroid {
+      transform: scale(1) translateY(0);
+    }
+
+    .modal-img {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      background: linear-gradient(135deg, var(--bg-warm) 0%, var(--rose-mid) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-display);
+      font-size: 42px;
+      color: var(--ink-soft);
+      margin-bottom: 14px;
+      overflow: hidden;
+    }
+    .modal-img img,
+    .modal-img video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .modal-caption {
+      font-size: 13px;
+      color: var(--ink);
+      letter-spacing: 0.06em;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 全頁下雪層 -->
+  <div class="snow-layer" id="snowLayer" aria-hidden="true"></div>
+
+  <!-- 頂部欄 -->
+  <header class="top-bar">
+    <div><span class="status-dot">♥</span>“ WE WERE MEANT TO BE ”</div>
+    <div style="font-size: 8px; letter-spacing: 0.02em; white-space: nowrap;">DEC 2026 // XMAS EDITION</div>
+  </header>
+
+  <!-- 主舞台 -->
+  <main class="main-stage">
+    <div class="title-block">
+      <div class="gesture-hint" style="font-size: 15px; font-family: var(--font-serif);">你好 親愛的周先森 𖦹‎' ‐ '𖦹‎‎</div>
+      <div class="title-en">Merry Christmas</div>
+      <div class="title-sub" contenteditable="true" spellcheck="false" title="點擊即可修改文字">
+        聖誕節快樂 祝你的爱里年年有我 (´︶`)ฅ♡
+      </div>
+      <div class="gesture-hint" style="margin-top: 2px;">
+        手勢：✋ 炸開 ｜ ✊ 聚攏 ｜ ✌️ 開關捏合 ｜ 👌 放大照片
+      </div>
+    </div>
+
+    <div class="tree-stage" id="treeStage" aria-label="3D 粒子聖誕樹，可拖曳旋轉或使用手勢控制">
+      <canvas id="treeCanvas"></canvas>
+      <div class="tree-3d-scene" id="tree3dScene"></div>
+      <video id="gestureVideo" playsinline="" muted=""></video>
+    </div>
+
+    <div class="control-panel">
+      <div class="gesture-bar">
+        <button class="gesture-btn" id="camToggleBtn" type="button">📷 啟動手勢</button>
+        <button class="gesture-btn" id="manualExplodeBtn" type="button">✦ 炸開 / 聚攏</button>
+      </div>
+      <div class="gesture-status" id="gestureStatus">點擊樹頂星星播放音樂 · 可拖曳旋轉</div>
+    </div>
+  </main>
+
+  <!-- 照片放大預覽 -->
+  <div class="photo-modal" id="photoModal" role="dialog" aria-modal="true">
+    <div class="modal-polaroid">
+      <div class="modal-img" id="modalImg">01</div>
+      <div class="modal-caption" id="modalCaption">MEMORY #01 · 點擊空白處關閉</div>
+    </div>
+  </div>
+
+  <!-- 自訂 MP3 背景音樂（請與 index.html 放在同一個資料夾） -->
+  <audio id="bgmAudio" src="All My mine All mine.mp3" loop preload="auto"></audio>
+
+  <script>
+    /* ============== 1. 下雪粒子效果 ============== */
+    const snowLayer = document.getElementById("snowLayer");
+    const cuteIcons = ["✦", "✧", "❄", "·", "˶ˊᜊˋ˶"];
+    const snowColors = ["#FFFFFF", "#F7E7CE", "#D4B8B0", "#B09088"];
+
+    for (let i = 0; i < 32; i++) {
+      const el = document.createElement("span");
+      el.className = "snow-particle";
+      el.textContent = cuteIcons[i % cuteIcons.length];
+      el.style.setProperty("--x", `${Math.random() * 96 + 2}%`);
+      el.style.setProperty("--size", `${8 + Math.random() * 9}px`);
+      el.style.setProperty("--color", snowColors[i % snowColors.length]);
+      el.style.setProperty("--op", (0.45 + Math.random() * 0.45).toFixed(2));
+      el.style.setProperty("--dur", `${7 + Math.random() * 8}s`);
+      el.style.setProperty("--delay", `-${Math.random() * 10}s`);
+      el.style.setProperty("--drift", `${(Math.random() - 0.5) * 40}px`);
+      el.style.setProperty("--rot", `${(Math.random() - 0.5) * 40}deg`);
+      snowLayer.appendChild(el);
+    }
+
+    /* ============== 2. 自訂 MP3 背景音樂控制 ============== */
+    const bgmAudio = document.getElementById("bgmAudio");
+    let isBgmPlaying = false;
+
+    function toggleBgm() {
+      if (!bgmAudio) return;
+
+      if (!isBgmPlaying) {
+        bgmAudio.play().then(() => {
+          isBgmPlaying = true;
+          treeStar.classList.add("playing");
+          gestureStatus.textContent = "♪ BGM ON · All My mine All mine";
+        }).catch(() => {
+          isBgmPlaying = false;
+          treeStar.classList.remove("playing");
+          gestureStatus.textContent = "請確認 All My mine All mine.mp3 已上傳至同資料夾";
+        });
+      } else {
+        bgmAudio.pause();
+        isBgmPlaying = false;
+        treeStar.classList.remove("playing");
+        gestureStatus.textContent = "♪ 音樂已暫停 · 點擊星星播放";
+      }
+    }
+
+    /* ============== 3. 3D 粒子聖誕樹 + 實心陰影底座 + 18張拍立得 ============== */
+    const treeStage = document.getElementById("treeStage");
+    const treeCanvas = document.getElementById("treeCanvas");
+    const ctx = treeCanvas.getContext("2d");
+    const treeScene = document.getElementById("tree3dScene");
+    const camToggleBtn = document.getElementById("camToggleBtn");
+    const manualExplodeBtn = document.getElementById("manualExplodeBtn");
+    const gestureStatus = document.getElementById("gestureStatus");
+    const gestureVideo = document.getElementById("gestureVideo");
+
+    const photoModal = document.getElementById("photoModal");
+    const modalImg = document.getElementById("modalImg");
+    const modalCaption = document.getElementById("modalCaption");
+
+    let cw = 0;
+    let ch = 0;
+
+    function resizeCanvas() {
+      const rect = treeStage.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      cw = rect.width;
+      ch = rect.height;
+      treeCanvas.width = Math.max(1, Math.floor(cw * dpr));
+      treeCanvas.height = Math.max(1, Math.floor(ch * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    resizeCanvas();
+    window.addEventListener("resize", resizeCanvas);
+
+    // 樹頂發光星星（點擊播放/暫停 BGM）
+    const treeStar = document.createElement("div");
+    treeStar.className = "tree-star";
+    treeStar.textContent = "✦";
+    treeStar.style.transform = "translate3d(-18px, -176px, 0)";
+    treeStar.title = "點擊播放 / 暫停音樂";
+    treeStar.addEventListener("click", (e) => {
+      e.stopPropagation();
+      toggleBgm();
+    });
+    treeScene.appendChild(treeStar);
+
+    // 18 張拍立得合照：直接在引號內貼上你的圖片直鏈 URL 或影片直鏈 URL（留空則顯示編號 01 ~ 18）
+    const PHOTO_URLS = [
+      "https://i.ibb.co/YFhKp0MK/01-jpg.png", // 01
+      "https://i.ibb.co/0p4TcJkJ/02-jpg.png", // 02
+      "https://i.ibb.co/XZLcDxhC/03-jpg.png", // 03
+      "https://i.ibb.co/JRpWSbTx/04-jpg.png", // 04
+      "https://i.ibb.co/Q7CtCL71/05-jpg.png", // 05
+      "https://i.ibb.co/9mVmMj5Q/06-jpg.png", // 06
+      "https://i.ibb.co/zW90K7k5/07-jpg.png", // 07
+      "https://i.ibb.co/L451cZ4/08-jpg.png", // 08
+      "https://i.ibb.co/cc1wz62L/09.jpg", // 09
+      "https://i.ibb.co/nMTFXQGT/10-jpg.jpg", // 10
+      "https://i.ibb.co/NdcSFd34/11-jpg.jpg", // 11
+      "https://res.cloudinary.com/xubh5pfz/video/upload/v1797898351/12.mp4.mp4", // 12 (影片)
+      "https://res.cloudinary.com/xubh5pfz/video/upload/v1797898393/13.mp4.mov", // 13 (影片)
+      "https://res.cloudinary.com/xubh5pfz/video/upload/v1797898418/14.mp4.mp4", // 14 (影片)
+      "https://res.cloudinary.com/xubh5pfz/video/upload/v1797898424/15.mp4.mp4", // 15 (影片)
+      "https://res.cloudinary.com/xubh5pfz/video/upload/v1797898429/16.mp4.mp4", // 16 (影片)
+      "https://i.ibb.co/qwTRJRF/17.jpg", // 17
+      "https://i.ibb.co/Mx2LWTDk/18-jpg.jpg"  // 18
+    ];
+
+    // 18 張拍立得專屬放大說明（可自行替換成想寫的字）
+    const PHOTO_CAPTIONS = [
+      "生命中有些人是像礼物般的存在", // 01
+      "请继续成为我生命中不可或缺的存在",       // 02
+      "纯爱没有市场 军师亲自登场",     // 03
+      "只要你在我就只需要拿好我的手机还有牵好你的手~",       // 04
+      "你在的话 世界就少了很多阴天",     // 05
+      "直到有个人说 他的世界刚好需要我这份吵闹",       // 06
+      "跨越时空的抱抱 •̀֊•́ಣ",       // 07
+      "🍛•ᴗ•🥄一起吃饭",       // 08
+      "我 不会 再让你 一个人了",       // 09
+      "关于家的想象 快要落地啦~",       // 10
+      "要并肩一起成为更好的大人",       // 11
+      "Mai Mi 钱钱 ~ 手头紧紧",    // 12
+      "我说最好的人就在身边 恰好你也那么想的",    // 13
+      "我当幸福大王 你当跟班小弟 (•̤̀ᵕ•̤́ ๑)ᵒᵏᵎᵎᵎᵎ",    // 14
+      "我去 兄弟 你好帅啊",    // 15
+      "奖励你 一个漂亮的Nornor ⸜(๑'ᵕ'๑)⸝",    // 16
+      "暴躁公主 和 受气包日常",       // 17
+      "其实我并不特别 谢谢你有双爱我的眼睛"        // 18
+    ];
+
+    function isVideoUrl(url) {
+      return /\.(mp4|webm|mov|ogg)(\?.*)?$/i.test(url);
+    }
+
+    const TOTAL_PHOTOS = PHOTO_URLS.length;
+    const polaroidData = [];
+
+    for (let i = 0; i < TOTAL_PHOTOS; i++) {
+      const numStr = String(i + 1).padStart(2, "0");
+      const mediaUrl = (PHOTO_URLS[i] || "").trim();
+      const t = i / (TOTAL_PHOTOS - 1);
+      const y = -125 + t * 225;
+      const radius = 24 + t * 96;
+      const angle = i * 1.15;
+
+      const homeX = Math.cos(angle) * radius;
+      const homeZ = Math.sin(angle) * radius;
+      const homeY = y;
+
+      const el = document.createElement("div");
+      el.className = "tree-polaroid tiny-star";
+
+      const imgBox = document.createElement("div");
+      imgBox.className = "tp-img";
+      if (mediaUrl) {
+        if (isVideoUrl(mediaUrl)) {
+          const vid = document.createElement("video");
+          vid.src = mediaUrl;
+          vid.crossOrigin = "anonymous";
+          vid.muted = true;
+          vid.loop = true;
+          vid.autoplay = true;
+          vid.playsInline = true;
+          vid.setAttribute("playsinline", "");
+          vid.setAttribute("webkit-playsinline", "");
+          vid.onerror = () => {
+            vid.remove();
+            imgBox.textContent = numStr;
+          };
+          imgBox.appendChild(vid);
+        } else {
+          const img = document.createElement("img");
+          img.src = mediaUrl;
+          img.alt = `Memory ${numStr}`;
+          img.onerror = () => {
+            img.remove();
+            imgBox.textContent = numStr;
+          };
+          imgBox.appendChild(img);
+        }
+      } else {
+        imgBox.textContent = numStr;
+      }
+      el.appendChild(imgBox);
+
+      el.addEventListener("click", (e) => {
+        e.stopPropagation();
+        openPhotoModal(i);
+      });
+
+      treeScene.appendChild(el);
+
+      const u = Math.random();
+      const v = Math.random();
+      const theta = 2 * Math.PI * u;
+      const phi = Math.acos(2 * v - 1);
+      const expR = 120 + Math.random() * 140;
+
+      polaroidData.push({
+        el,
+        homeX, homeY, homeZ,
+        expX: expR * Math.sin(phi) * Math.cos(theta),
+        expY: expR * Math.sin(phi) * Math.sin(theta) * 0.72,
+        expZ: expR * Math.cos(phi),
+        curX: homeX, curY: homeY, curZ: homeZ,
+        rotYDeg: (-angle * 180) / Math.PI
+      });
+    }
+
+    // 樹身粒子（6,800 顆，極致茂密）
+    const particles = [];
+    const TREE_PARTICLE_COUNT = 6800;
+    const treeColors = ["#FFFFFF", "#FFF8E7", "#F7E7CE", "#E8D8D4", "#D4B8B0", "#C8A99E"];
+
+    for (let i = 0; i < TREE_PARTICLE_COUNT; i++) {
+      const h = Math.random();
+      const y = -150 + h * 265;
+      const maxR = Math.pow(h, 0.92) * 126;
+      const r = maxR * (0.22 + 0.78 * Math.sqrt(Math.random()));
+      const angle = Math.random() * Math.PI * 2;
+
+      const u = Math.random();
+      const v = Math.random();
+      const theta = 2 * Math.PI * u;
+      const phi = Math.acos(2 * v - 1);
+      const expR = 140 + Math.random() * 210;
+
+      particles.push({
+        hx: Math.cos(angle) * r,
+        hy: y,
+        hz: Math.sin(angle) * r,
+        ex: expR * Math.sin(phi) * Math.cos(theta),
+        ey: expR * Math.sin(phi) * Math.sin(theta) * 0.85,
+        ez: expR * Math.cos(phi),
+        x: Math.cos(angle) * r,
+        y: y,
+        z: Math.sin(angle) * r,
+        size: 1.1 + Math.random() * 2.2,
+        color: treeColors[i % treeColors.length],
+        phase: Math.random() * Math.PI * 2
+      });
+    }
+
+    // 暖木色樹幹粒子（800 顆）
+    const TRUNK_PARTICLE_COUNT = 800;
+    const trunkColors = ["#8C624A", "#734D38", "#A3785E", "#5E3D2B"];
+
+    for (let i = 0; i < TRUNK_PARTICLE_COUNT; i++) {
+      const h = Math.random();
+      const y = 115 + h * 50;
+      const r = Math.random() * 18;
+      const angle = Math.random() * Math.PI * 2;
+
+      const expR = 110 + Math.random() * 160;
+      const theta = Math.random() * Math.PI * 2;
+      const phi = Math.acos(2 * Math.random() - 1);
+
+      particles.push({
+        hx: Math.cos(angle) * r,
+        hy: y,
+        hz: Math.sin(angle) * r,
+        ex: expR * Math.sin(phi) * Math.cos(theta),
+        ey: expR * Math.sin(phi) * Math.sin(theta) * 0.65 + 80,
+        ez: expR * Math.cos(phi),
+        x: Math.cos(angle) * r,
+        y: y,
+        z: Math.sin(angle) * r,
+        size: 1.1 + Math.random() * 1.6,
+        color: trunkColors[i % trunkColors.length],
+        phase: Math.random() * Math.PI * 2
+      });
+    }
+
+    let isExploded = false;
+    let shadowExpand = 0;
+    let currentRotY = 0;
+    let currentRotX = -8;
+    let targetRotY = 0;
+    let targetRotX = -8;
+    let isDragging = false;
+    let lastX = 0;
+    let lastY = 0;
+    let handTrackingActive = false;
+    let pinchEnabled = true;
+    let animTime = 0;
+
+    function openPhotoModal(idx) {
+      const numStr = String(idx + 1).padStart(2, "0");
+      const mediaUrl = (PHOTO_URLS[idx] || "").trim();
+      modalImg.innerHTML = "";
+      if (mediaUrl) {
+        if (isVideoUrl(mediaUrl)) {
+          const vid = document.createElement("video");
+          vid.src = mediaUrl;
+          vid.crossOrigin = "anonymous";
+          vid.controls = true;
+          vid.autoplay = true;
+          vid.loop = true;
+          vid.playsInline = true;
+          vid.setAttribute("playsinline", "");
+          vid.setAttribute("webkit-playsinline", "");
+          vid.onerror = () => {
+            vid.remove();
+            modalImg.textContent = numStr;
+          };
+          modalImg.appendChild(vid);
+        } else {
+          const img = document.createElement("img");
+          img.src = mediaUrl;
+          img.alt = `Memory ${numStr}`;
+          img.onerror = () => {
+            img.remove();
+            modalImg.textContent = numStr;
+          };
+          modalImg.appendChild(img);
+        }
+      } else {
+        modalImg.textContent = numStr;
+      }
+      const customCaption = (PHOTO_CAPTIONS[idx] || "").trim();
+      modalCaption.textContent = customCaption || `MEMORY #${numStr} · 點擊空白處關閉`;
+      photoModal.classList.add("open");
+    }
+
+    photoModal.addEventListener("click", (e) => {
+      if (e.target.tagName === "VIDEO") return;
+      modalImg.innerHTML = "";
+      photoModal.classList.remove("open");
+    });
+
+    function animateTree() {
+      animTime += 0.016;
+
+      if (handTrackingActive) {
+        currentRotX += (targetRotX - currentRotX) * 0.08;
+        currentRotY += (targetRotY - currentRotY) * 0.08;
+      } else if (!isDragging) {
+        currentRotY += isExploded ? 0.14 : 0.36;
+      }
+
+      treeScene.style.transform = `rotateX(${currentRotX.toFixed(2)}deg) rotateY(${currentRotY.toFixed(2)}deg)`;
+
+      ctx.clearRect(0, 0, cw, ch);
+
+      const radY = (currentRotY * Math.PI) / 180;
+      const radX = (currentRotX * Math.PI) / 180;
+      const cosY = Math.cos(radY), sinY = Math.sin(radY);
+      const cosX = Math.cos(radX), sinX = Math.sin(radX);
+      const fov = 495;
+
+      // 繪製實心且邊緣柔和漸層的地面陰影圓圈
+      shadowExpand += ((isExploded ? 1 : 0) - shadowExpand) * 0.045;
+      const shadowDepth = fov / (fov + 120);
+      const shadowY2 = 166 * cosX;
+      const shadowSy = ch / 2 + shadowY2 * shadowDepth + 14;
+      const shadowRx = (108 + shadowExpand * 90) * shadowDepth;
+      const shadowRy = shadowRx * Math.max(0.18, Math.abs(Math.sin(radX)) + 0.16);
+      const shadowAlpha = Math.max(0, 0.45 * (1 - shadowExpand));
+
+      if (shadowAlpha > 0.005) {
+        ctx.save();
+        ctx.translate(cw / 2, shadowSy);
+        ctx.scale(1, shadowRy / shadowRx);
+        const grad = ctx.createRadialGradient(0, 0, 0, 0, 0, shadowRx);
+        grad.addColorStop(0, `rgba(94, 65, 58, ${shadowAlpha})`);
+        grad.addColorStop(0.55, `rgba(140, 102, 92, ${shadowAlpha * 0.6})`);
+        grad.addColorStop(1, "rgba(140, 102, 92, 0)");
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(0, 0, shadowRx, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // 更新 18 張拍立得位置與星點化狀態
+      const pLerp = isExploded ? 0.065 : 0.09;
+      const scale = isExploded ? 1.15 : 0.12;
+      for (let i = 0; i < polaroidData.length; i++) {
+        const d = polaroidData[i];
+        const tx = isExploded ? d.expX : d.homeX;
+        const ty = isExploded ? d.expY : d.homeY;
+        const tz = isExploded ? d.expZ : d.homeZ;
+        d.curX += (tx - d.curX) * pLerp;
+        d.curY += (ty - d.curY) * pLerp;
+        d.curZ += (tz - d.curZ) * pLerp;
+        const el = d.el;
+        el.style.transform = `translate3d(${d.curX - 23}px, ${d.curY - 26}px, ${d.curZ}px) rotateY(${d.rotYDeg}deg) scale(${scale})`;
+        el.classList.toggle("tiny-star", !isExploded);
+      }
+
+      // 繪製 3D 粒子光點聖誕樹與樹幹
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        const tx = isExploded ? p.ex : p.hx;
+        const ty = isExploded ? p.ey : p.hy;
+        const tz = isExploded ? p.ez : p.hz;
+        p.x += (tx - p.x) * pLerp;
+        p.y += (ty - p.y) * pLerp;
+        p.z += (tz - p.z) * pLerp;
+
+        const x1 = p.x * cosY - p.z * sinY;
+        const z1 = p.x * sinY + p.z * cosY;
+        const y2 = p.y * cosX - z1 * sinX;
+        const z2 = p.y * sinX + z1 * cosX;
+
+        const depth = fov / (fov + z2 + 120);
+        if (depth <= 0.05) continue;
+
+        const sx = cw / 2 + x1 * depth;
+        const sy = ch / 2 + y2 * depth + 14;
+        const twinkle = 0.45 + 0.55 * Math.sin(animTime * 2.2 + p.phase);
+
+        ctx.globalAlpha = Math.min(1, twinkle * depth * 0.95);
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(sx, sy, p.size * depth, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 未炸開之前：繪製圍繞聖誕樹旋轉的 3D 螺旋光軌線條
+      const ribbonAlpha = Math.max(0, 1 - shadowExpand);
+      if (ribbonAlpha > 0.01) {
+        const ribbons = [
+          { turns: 3.5, offset: 0, speed: 0.65, color: "rgba(255, 248, 231, 0.85)", width: 1.8 },
+          { turns: 2.8, offset: Math.PI, speed: -0.45, color: "rgba(230, 194, 128, 0.72)", width: 1.4 }
+        ];
+
+        ctx.save();
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+
+        for (let rIdx = 0; rIdx < ribbons.length; rIdx++) {
+          const rb = ribbons[rIdx];
+          const steps = 110;
+          ctx.beginPath();
+          let started = false;
+
+          for (let s = 0; s <= steps; s++) {
+            const h = s / steps;
+            const y = -148 + h * 268;
+            const radius = Math.pow(h, 0.92) * 134 + 6;
+            const angle = h * Math.PI * 2 * rb.turns + animTime * rb.speed + rb.offset;
+
+            const px = Math.cos(angle) * radius;
+            const pz = Math.sin(angle) * radius;
+
+            const x1 = px * cosY - pz * sinY;
+            const z1 = px * sinY + pz * cosY;
+            const y2 = y * cosX - z1 * sinX;
+            const z2 = y * sinX + z1 * cosX;
+
+            const depth = fov / (fov + z2 + 120);
+            if (depth <= 0.05) continue;
+
+            const sx = cw / 2 + x1 * depth;
+            const sy = ch / 2 + y2 * depth + 14;
+
+            if (!started) {
+              ctx.moveTo(sx, sy);
+              started = true;
+            } else {
+              ctx.lineTo(sx, sy);
+            }
+          }
+
+          ctx.globalAlpha = ribbonAlpha * 0.9;
+          ctx.strokeStyle = rb.color;
+          ctx.lineWidth = rb.width;
+          ctx.shadowColor = rIdx === 0 ? "rgba(255, 248, 231, 0.7)" : "rgba(230, 194, 128, 0.6)";
+          ctx.shadowBlur = 10;
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      ctx.globalAlpha = 1;
+      requestAnimationFrame(animateTree);
+    }
+    window.addEventListener("load", () => {
+      resizeCanvas();
+      animateTree();
+    });
+
+    /* ============== 4. 拖曳旋轉與手動炸開按鈕 ============== */
+    treeStage.addEventListener("pointerdown", (e) => {
+      isDragging = true;
+      lastX = e.clientX;
+      lastY = e.clientY;
+    });
+
+    window.addEventListener("pointermove", (e) => {
+      if (!isDragging) return;
+      const dx = e.clientX - lastX;
+      const dy = e.clientY - lastY;
+      currentRotY += dx * 0.55;
+      currentRotX = Math.max(-38, Math.min(38, currentRotX - dy * 0.4));
+      lastX = e.clientX;
+      lastY = e.clientY;
+    });
+
+    window.addEventListener("pointerup", () => { isDragging = false; });
+
+    manualExplodeBtn.addEventListener("click", () => {
+      isExploded = !isExploded;
+      gestureStatus.textContent = isExploded ? "MODE: EXPLODE" : "MODE: TREE · 可拖曳旋轉";
+    });
+
+    /* ============== 5. MediaPipe 手勢辨識 ============== */
+    function loadScript(src) {
+      return new Promise((resolve, reject) => {
+        const s = document.createElement("script");
+        s.src = src;
+        s.crossOrigin = "anonymous";
+        s.onload = resolve;
+        s.onerror = reject;
+        document.head.appendChild(s);
+      });
+    }
+
+    function classifyGesture(lm) {
+      const wrist = lm[0];
+      const tips = [8, 12, 16, 20];
+      const mcps = [5, 9, 13, 17];
+      const ext = tips.map((t, i) => {
+        const dt = Math.hypot(lm[t].x - wrist.x, lm[t].y - wrist.y);
+        const dm = Math.hypot(lm[mcps[i]].x - wrist.x, lm[mcps[i]].y - wrist.y);
+        return dt > dm * 1.3;
+      });
+      const count = ext.filter(Boolean).length;
+      const pinchDist = Math.hypot(lm[4].x - lm[8].x, lm[4].y - lm[8].y);
+
+      if (ext[0] && ext[1] && !ext[2] && !ext[3]) return "PEACE";
+      if (pinchDist < 0.05 && count >= 2) return "OK";
+      if (count >= 3) return "OPEN";
+      if (count <= 1) return "FIST";
+      return "NEUTRAL";
+    }
+
+    let mpCamera = null;
+    let lastGesture = "NEUTRAL";
+
+    camToggleBtn.addEventListener("click", async () => {
+      if (handTrackingActive) {
+        handTrackingActive = false;
+        camToggleBtn.classList.remove("active");
+        camToggleBtn.textContent = "📷 啟動手勢";
+        gestureStatus.textContent = "HAND: PAUSED";
+        if (mpCamera) mpCamera.stop();
+        return;
+      }
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        gestureStatus.textContent = "NEED HTTPS / LOCALHOST FOR CAM";
+        return;
+      }
+
+      gestureStatus.textContent = "HAND: LOADING...";
+      try {
+        if (typeof window.Hands === "undefined") {
+          await loadScript("https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js");
+          await loadScript("https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js");
+        }
+
+        const hands = new window.Hands({
+          locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`
+        });
+        hands.setOptions({
+          maxNumHands: 1,
+          modelComplexity: 1,
+          minDetectionConfidence: 0.65,
+          minTrackingConfidence: 0.55
+        });
+
+        hands.onResults((results) => {
+          if (!handTrackingActive) return;
+          if (results.multiHandLandmarks && results.multiHandLandmarks.length > 0) {
+            const lm = results.multiHandLandmarks[0];
+            targetRotY = (0.5 - lm[9].x) * 110;
+            targetRotX = (0.5 - lm[9].y) * 55;
+
+            const g = classifyGesture(lm);
+            if (g !== lastGesture) {
+              lastGesture = g;
+              if (g === "OPEN") {
+                isExploded = true;
+                gestureStatus.textContent = "✋ OPEN: 炸開";
+              } else if (g === "FIST") {
+                isExploded = false;
+                photoModal.classList.remove("open");
+                gestureStatus.textContent = "✊ FIST: 聚攏";
+              } else if (g === "PEACE") {
+                pinchEnabled = !pinchEnabled;
+                gestureStatus.textContent = pinchEnabled ? "✌️ 捏合技能: ON" : "✌️ 捏合技能: OFF";
+              } else if (g === "OK" && pinchEnabled) {
+                const randIdx = Math.floor(Math.random() * TOTAL_PHOTOS);
+                openPhotoModal(randIdx);
+                gestureStatus.textContent = "👌 OK: 放大回憶";
+              }
+            }
+          } else {
+            gestureStatus.textContent = "HAND: NO HAND DETECTED";
+          }
+        });
+
+        mpCamera = new window.Camera(gestureVideo, {
+          onFrame: async () => { await hands.send({ image: gestureVideo }); },
+          width: 320,
+          height: 240
+        });
+        await mpCamera.start();
+
+        handTrackingActive = true;
+        camToggleBtn.classList.add("active");
+        camToggleBtn.textContent = "⏹ 關閉手勢";
+        gestureStatus.textContent = "HAND: READY";
+      } catch (err) {
+        gestureStatus.textContent = err && err.name === "NotAllowedError"
+          ? "CAMERA DENIED"
+          : "CAM ERROR (TRY HTTPS)";
+      }
+    });
+  </script>
+</body>
+</html>
