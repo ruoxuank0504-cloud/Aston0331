@@ -555,7 +555,7 @@
     });
     treeScene.appendChild(treeStar);
 
-    // 18 張拍立得合照：直接在引號內貼上你的圖片直鏈 URL 或影片檔名（留空則顯示編號 01 ~ 18）
+    // 18 張拍立得合照：直接在引號內貼上你的圖片直鏈 URL 或影片直鏈 URL（留空則顯示編號 01 ~ 18）
     const PHOTO_URLS = [
       "https://i.ibb.co/YFhKp0MK/01-jpg.png", // 01
       "https://i.ibb.co/0p4TcJkJ/02-jpg.png", // 02
@@ -568,13 +568,35 @@
       "https://i.ibb.co/cc1wz62L/09.jpg", // 09
       "https://i.ibb.co/nMTFXQGT/10-jpg.jpg", // 10
       "https://i.ibb.co/NdcSFd34/11-jpg.jpg", // 11
-      "12.mp4", // 12 (影片)
-      "13.mp4", // 13 (影片)
-      "14.mp4", // 14 (影片)
-      "15.mp4", // 15 (影片)
-      "16.mp4", // 16 (影片)
+      "https://res.cloudinary.com/xubh5pfz/video/upload/v1797898351/12.mp4.mp4", // 12 (影片)
+      "https://res.cloudinary.com/xubh5pfz/video/upload/v1797898393/13.mp4.mov", // 13 (影片)
+      "https://res.cloudinary.com/xubh5pfz/video/upload/v1797898418/14.mp4.mp4", // 14 (影片)
+      "https://res.cloudinary.com/xubh5pfz/video/upload/v1797898424/15.mp4.mp4", // 15 (影片)
+      "https://res.cloudinary.com/xubh5pfz/video/upload/v1797898429/16.mp4.mp4", // 16 (影片)
       "https://i.ibb.co/qwTRJRF/17.jpg", // 17
       "https://i.ibb.co/Mx2LWTDk/18-jpg.jpg"  // 18
+    ];
+
+    // 18 張拍立得專屬放大說明（可自行替換成想寫的字）
+    const PHOTO_CAPTIONS = [
+      "生命中有些人是像礼物般的存在", // 01
+      "请继续成为我生命中不可或缺的存在",       // 02
+      "纯爱没有市场 军师亲自登场",     // 03
+      "只要你在我就只需要拿好我的手机还有牵好你的手~",       // 04
+      "你在的话 世界就少了很多阴天",     // 05
+      "直到有个人说 他的世界刚好需要我这份吵闹",       // 06
+      "跨越时空的抱抱 •̀֊•́ಣ",       // 07
+      "🍛•ᴗ•🥄一起吃饭",       // 08
+      "我 不会 再让你 一个人了",       // 09
+      "关于家的想象 快要落地啦~",       // 10
+      "要并肩一起成为更好的大人",       // 11
+      "Mai Mi 钱钱 ~ 手头紧紧",    // 12
+      "我说最好的人就在身边 恰好你也那么想的",    // 13
+      "我当幸福大王 你当跟班小弟 (•̤̀ᵕ•̤́ ๑)ᵒᵏᵎᵎᵎᵎ",    // 14
+      "我去 兄弟 你好帅啊",    // 15
+      "奖励你 一个漂亮的Nornor ⸜(๑'ᵕ'๑)⸝",    // 16
+      "暴躁公主 和 受气包日常",       // 17
+      "其实我并不特别 谢谢你有双爱我的眼睛"        // 18
     ];
 
     function isVideoUrl(url) {
@@ -605,11 +627,13 @@
         if (isVideoUrl(mediaUrl)) {
           const vid = document.createElement("video");
           vid.src = mediaUrl;
+          vid.crossOrigin = "anonymous";
           vid.muted = true;
           vid.loop = true;
           vid.autoplay = true;
           vid.playsInline = true;
           vid.setAttribute("playsinline", "");
+          vid.setAttribute("webkit-playsinline", "");
           vid.onerror = () => {
             vid.remove();
             imgBox.textContent = numStr;
@@ -739,11 +763,13 @@
         if (isVideoUrl(mediaUrl)) {
           const vid = document.createElement("video");
           vid.src = mediaUrl;
+          vid.crossOrigin = "anonymous";
           vid.controls = true;
           vid.autoplay = true;
           vid.loop = true;
           vid.playsInline = true;
           vid.setAttribute("playsinline", "");
+          vid.setAttribute("webkit-playsinline", "");
           vid.onerror = () => {
             vid.remove();
             modalImg.textContent = numStr;
@@ -762,7 +788,8 @@
       } else {
         modalImg.textContent = numStr;
       }
-      modalCaption.textContent = `MEMORY #${numStr} · 點擊空白處關閉`;
+      const customCaption = (PHOTO_CAPTIONS[idx] || "").trim();
+      modalCaption.textContent = customCaption || `MEMORY #${numStr} · 點擊空白處關閉`;
       photoModal.classList.add("open");
     }
 
